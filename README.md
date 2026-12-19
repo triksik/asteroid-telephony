@@ -48,14 +48,10 @@ not cached; they blew the 10 GB repo cache cap on Cosmic Surf).
 Public sstate mirror should cut the cold build substantially but is
 unproven for this layer set.
 
-## To publish and run (needs Achraf's go-ahead)
-1. Create a public repo (name his choice; dull name/description, no
-   announcement — quiet mode as agreed).
-2. Push `ci-draft/` contents as repo root. Expect GitHub write
-   approval cards; the workflow file may need the browser route if
-   the GitHub App lacks workflows permission (as on other repos).
-3. Dispatch manually, timed so no other heavy CI is running.
-4. Re-dispatch to resume until green + verified; download artifacts.
+## Running
+1. Dispatch the workflow manually, timed so no other heavy CI is
+   running.
+2. Re-dispatch to resume until green + verified; download artifacts.
 
 ## Honest unverified points
 - Never run: layer combination, patch application on fresh master
