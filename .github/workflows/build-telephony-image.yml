@@ -1,0 +1,212 @@
+name: Build telephony test image (rubyfish)
+
+# Local draft prepared 2026-12-19; NOT published. Manual dispatch only:
+# no push trigger, so it can never compete with other heavy CI by
+# accident. Concurrency group queues runs instead of cancelling.
+# Build base is AsteroidOS master (wrynose), because the telephony
+# patches are based on meta-asteroid/meta-smartwatch master; they do
+# NOT apply to the 2.0/walnascar release branches (verified locally).
+# Runner lessons from Cosmic Surf: reclaim disk, cache ONLY sstate,
+# kill BitBake daemons before cache save, 3x105min chunks with a
+# checkpoint between, no ptest, no SPDX, no mirror tarballs.
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: telephony-image
+  cancel-in-progress: false
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free disk space (unused preinstalled toolchains)
+        run: |
+          df -h /
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet \
+                      /usr/local/.ghcup /opt/hostedtoolcache/CodeQL \
+                      /usr/local/share/boost
+          sudo apt-get clean
+          df -h /
+
+      - name: Install Yocto host dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gawk wget git diffstat unzip texinfo gcc build-essential \
+            chrpath socat cpio python3 python3-pip python3-pexpect \
+            xz-utils debianutils iputils-ping python3-git \
+            python3-jinja2 libegl1 libsdl1.2-dev pylint xterm \
+            python3-subunit mesa-common-dev zstd liblz4-tool file \
+            locales libacl1 e2fsprogs
+          sudo locale-gen en_US.UTF-8
+
+      - name: Clone AsteroidOS build system (master) and prepare rubyfish
+        run: |
+          git clone --depth 1 -b master https://github.com/AsteroidOS/asteroid.git asteroid-build
+          cd asteroid-build
+          # Upstream master prepare-build.sh discovers devices from
+          # src/meta-smartwatch BEFORE cloning layers, so a cold tree
+          # rejects every device. Pre-clone that one layer as a
+          # workaround (prepare-build then skips re-cloning it).
+          mkdir -p src
+          git clone -b master https://github.com/AsteroidOS/meta-smartwatch.git src/meta-smartwatch
+          # prepare-build.sh clones all layers (wrynose/master) and
+          # writes build/conf/{local,bblayers}.conf; it must be sourced.
+          bash -c 'source ./prepare-build.sh rubyfish'
+          ls src/
+
+      - name: Apply telephony patches (fail loudly)
+        run: |
+          set -e
+          git -C asteroid-build/src/meta-smartwatch apply --check \
+            "$GITHUB_WORKSPACE/patches/0001-meta-smartwatch-microphone-capability.patch"
+          git -C asteroid-build/src/meta-smartwatch apply \
+            "$GITHUB_WORKSPACE/patches/0001-meta-smartwatch-microphone-capability.patch"
+          git -C asteroid-build/src/meta-asteroid apply --check \
+            "$GITHUB_WORKSPACE/patches/0002-meta-asteroid-export-microphone.patch"
+          git -C asteroid-build/src/meta-asteroid apply \
+            "$GITHUB_WORKSPACE/patches/0002-meta-asteroid-export-microphone.patch"
+          git -C asteroid-build/src/meta-asteroid apply --check \
+            "$GITHUB_WORKSPACE/patches/0001-telephony-packaging.patch"
+          git -C asteroid-build/src/meta-asteroid apply \
+            "$GITHUB_WORKSPACE/patches/0001-telephony-packaging.patch"
+          echo "All three patches applied."
+
+      - name: Restore sstate cache
+        uses: actions/cache/restore@v4
+        with:
+          path: sstate-cache
+          key: telephony-rubyfish-${{ github.run_id }}
+          restore-keys: |
+            telephony-rubyfish-
+
+      - name: Configure build (cache, mirror, trims)
+        run: |
+          cat >> asteroid-build/build/conf/local.conf <<EOF
+          MACHINE = "rubyfish"
+          DL_DIR = "$GITHUB_WORKSPACE/downloads"
+          SSTATE_DIR = "$GITHUB_WORKSPACE/sstate-cache"
+          SSTATE_MIRRORS = "file://.* https://sstate.yoctoproject.org/all/PATH;downloadfilename=PATH"
+          BB_HASHSERVE_UPSTREAM = "hashserv.yoctoproject.org:8687"
+          BB_HASHSERVE_DB_DIR = "\${SSTATE_DIR}"
+          BB_NUMBER_THREADS = "4"
+          PARALLEL_MAKE = "-j4"
+          INHERIT += "rm_work"
+          INHERIT:remove = "create-spdx"
+          DISTRO_FEATURES:remove = "ptest"
+          BB_GENERATE_MIRROR_TARBALLS = "0"
+          EOF
+          tail -12 asteroid-build/build/conf/local.conf
+
+      - name: Allow unprivileged user namespaces (BitBake on ubuntu-24.04)
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+
+      - name: Build asteroid-image chunk 1 (resumable)
+        id: build1
+        continue-on-error: true
+        timeout-minutes: 105
+        run: |
+          export LANG=en_US.UTF-8
+          cd asteroid-build
+          bash -c 'source ./prepare-build.sh rubyfish >/dev/null && bitbake -k asteroid-image'
+
+      - name: Stop BitBake daemons before chunk 1 cache save
+        if: always()
+        run: |
+          pkill -f 'bitbake-server|bitbake-worker|hashserve' || true
+          sleep 5
+          pkill -9 -f 'bitbake-server|bitbake-worker|hashserve' || true
+          sync
+
+      - name: Save sstate cache (chunk 1 checkpoint)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: sstate-cache
+          key: telephony-rubyfish-${{ github.run_id }}-chunk1
+
+      - name: Build asteroid-image chunk 2 (resumes in-job)
+        id: build2
+        if: always() && steps.build1.outcome != 'success'
+        continue-on-error: true
+        timeout-minutes: 105
+        run: |
+          export LANG=en_US.UTF-8
+          cd asteroid-build
+          bash -c 'source ./prepare-build.sh rubyfish >/dev/null && bitbake -k asteroid-image'
+
+      - name: Stop BitBake daemons before chunk 2 cache save
+        if: always()
+        run: |
+          pkill -f 'bitbake-server|bitbake-worker|hashserve' || true
+          sleep 5
+          pkill -9 -f 'bitbake-server|bitbake-worker|hashserve' || true
+          sync
+
+      - name: Save sstate cache (chunk 2 checkpoint)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: sstate-cache
+          key: telephony-rubyfish-${{ github.run_id }}-chunk2
+
+      - name: Build asteroid-image chunk 3 (resumes in-job)
+        id: build3
+        if: always() && steps.build1.outcome != 'success' && steps.build2.outcome != 'success'
+        continue-on-error: true
+        timeout-minutes: 105
+        run: |
+          export LANG=en_US.UTF-8
+          cd asteroid-build
+          bash -c 'source ./prepare-build.sh rubyfish >/dev/null && bitbake -k asteroid-image'
+
+      - name: Stop BitBake daemons before final cache save
+        if: always()
+        run: |
+          pkill -f 'bitbake-server|bitbake-worker|hashserve' || true
+          sleep 5
+          pkill -9 -f 'bitbake-server|bitbake-worker|hashserve' || true
+          sync
+
+      - name: Save sstate cache (final)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: sstate-cache
+          key: telephony-rubyfish-${{ github.run_id }}-final
+
+      - name: Report outcome
+        if: always()
+        run: |
+          df -h /
+          du -sh sstate-cache downloads 2>/dev/null || true
+          find asteroid-build/build/tmp/deploy/images -maxdepth 2 -type f 2>/dev/null | head -20
+          if [ "${{ steps.build1.outcome }}" != "success" ] && [ "${{ steps.build2.outcome }}" != "success" ] && [ "${{ steps.build3.outcome }}" != "success" ]; then
+            echo "::warning::Build incomplete. Re-run the workflow to resume from the sstate checkpoint."
+            exit 1
+          fi
+
+      - name: Verify telephony landed in the image (proof, not just green)
+        run: |
+          bash scripts/verify-rootfs.sh \
+            asteroid-build/build/tmp/deploy/images/rubyfish
+
+      - name: Stage artifacts with checksums
+        run: |
+          mkdir -p out
+          cp asteroid-build/build/tmp/deploy/images/rubyfish/asteroid-rubyfish-boot.img out/
+          cp asteroid-build/build/tmp/deploy/images/rubyfish/asteroid-image-rubyfish*.rootfs.ext4 out/
+          cp asteroid-build/build/tmp/deploy/images/rubyfish/asteroid-image-rubyfish*.manifest out/ || true
+          cd out && sha512sum * > SHA512SUMS && cat SHA512SUMS
+
+      - name: Upload image artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: telephony-image-rubyfish
+          path: out/
+          if-no-files-found: error
