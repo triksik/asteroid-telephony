@@ -1,0 +1,348 @@
+diff --git a/meta-anthias/conf/machine/anthias.conf b/meta-anthias/conf/machine/anthias.conf
+index bd42a78..e7fafa6 100644
+--- a/meta-anthias/conf/machine/anthias.conf
++++ b/meta-anthias/conf/machine/anthias.conf
+@@ -4,6 +4,7 @@
+ 
+ require conf/machine/include/arm/armv7a/tune-cortexa7.inc
+ DEFAULTTUNE = "armv7vehf-neon"
++MACHINE_HAS_MICROPHONE = "true"
+ require conf/machine/include/hybris-watch.inc
+ 
+ PREFERRED_VERSION_android = "lollipop"
+diff --git a/meta-aurora/conf/machine/aurora.conf b/meta-aurora/conf/machine/aurora.conf
+index 87bb51e..bf703d7 100644
+--- a/meta-aurora/conf/machine/aurora.conf
++++ b/meta-aurora/conf/machine/aurora.conf
+@@ -19,6 +19,7 @@ IMAGE_INSTALL:remove = "android-init android-system firmwared"
+ 
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ MACHINE_DISPLAY_ROUND = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+diff --git a/meta-bass/conf/machine/bass.conf b/meta-bass/conf/machine/bass.conf
+index 9a836b5..c8c28fb 100644
+--- a/meta-bass/conf/machine/bass.conf
++++ b/meta-bass/conf/machine/bass.conf
+@@ -8,6 +8,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "marshmallow"
+ 
+diff --git a/meta-beluga/conf/machine/beluga.conf b/meta-beluga/conf/machine/beluga.conf
+index ace6e78..5ae97e5 100644
+--- a/meta-beluga/conf/machine/beluga.conf
++++ b/meta-beluga/conf/machine/beluga.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+pie64"
+diff --git a/meta-catfish/conf/machine/catfish.conf b/meta-catfish/conf/machine/catfish.conf
+index 1ba132f..8669eaa 100644
+--- a/meta-catfish/conf/machine/catfish.conf
++++ b/meta-catfish/conf/machine/catfish.conf
+@@ -10,6 +10,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+pie32"
+diff --git a/meta-dory/conf/machine/dory.conf b/meta-dory/conf/machine/dory.conf
+index 6f0f288..036b60f 100644
+--- a/meta-dory/conf/machine/dory.conf
++++ b/meta-dory/conf/machine/dory.conf
+@@ -7,6 +7,7 @@ DEFAULTTUNE = "armv7vehf-neon"
+ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_NEEDS_BURN_IN_PROTECTION = "false"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "marshmallow"
+ 
+diff --git a/meta-hoki/conf/machine/hoki.conf b/meta-hoki/conf/machine/hoki.conf
+index 00ea8d9..65edf2b 100644
+--- a/meta-hoki/conf/machine/hoki.conf
++++ b/meta-hoki/conf/machine/hoki.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "false"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+pie64"
+diff --git a/meta-lenok/conf/machine/lenok.conf b/meta-lenok/conf/machine/lenok.conf
+index c490398..223b33f 100644
+--- a/meta-lenok/conf/machine/lenok.conf
++++ b/meta-lenok/conf/machine/lenok.conf
+@@ -8,6 +8,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "marshmallow"
+ 
+diff --git a/meta-minnow/conf/machine/minnow.conf b/meta-minnow/conf/machine/minnow.conf
+index d6c7054..b5801b7 100644
+--- a/meta-minnow/conf/machine/minnow.conf
++++ b/meta-minnow/conf/machine/minnow.conf
+@@ -12,6 +12,7 @@ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_DISPLAY_BORDER_GESTURE_WIDTH = "0.1"
+ MACHINE_NEEDS_BURN_IN_PROTECTION = "false"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "marshmallow"
+diff --git a/meta-mooneye/conf/machine/mooneye.conf b/meta-mooneye/conf/machine/mooneye.conf
+index fb81666..c185fb3 100644
+--- a/meta-mooneye/conf/machine/mooneye.conf
++++ b/meta-mooneye/conf/machine/mooneye.conf
+@@ -10,6 +10,7 @@ GENERATE_SPARSE_IMAGE = "true"
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "oreo"
+ PREFERRED_PROVIDER_virtual/kernel = "linux-mooneye"
+diff --git a/meta-mtk6580/conf/machine/harmony.conf b/meta-mtk6580/conf/machine/harmony.conf
+index 6409388..861cb14 100644
+--- a/meta-mtk6580/conf/machine/harmony.conf
++++ b/meta-mtk6580/conf/machine/harmony.conf
+@@ -14,6 +14,7 @@ DEFAULTTUNE = "armv7vehf-neon"
+ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "lollipop"
+ 
+diff --git a/meta-mtk6580/conf/machine/inharmony.conf b/meta-mtk6580/conf/machine/inharmony.conf
+index 7adf8b5..83e0dca 100644
+--- a/meta-mtk6580/conf/machine/inharmony.conf
++++ b/meta-mtk6580/conf/machine/inharmony.conf
+@@ -7,6 +7,7 @@ DEFAULTTUNE = "armv7vehf-neon"
+ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "lollipop"
+ 
+diff --git a/meta-narwhal/conf/machine/narwhal.conf b/meta-narwhal/conf/machine/narwhal.conf
+index 0333d81..402396a 100644
+--- a/meta-narwhal/conf/machine/narwhal.conf
++++ b/meta-narwhal/conf/machine/narwhal.conf
+@@ -10,6 +10,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_NEEDS_BURN_IN_PROTECTION = "false"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+oreo"
+diff --git a/meta-nemo/conf/machine/nemo.conf b/meta-nemo/conf/machine/nemo.conf
+index 7582d98..75ac55c 100644
+--- a/meta-nemo/conf/machine/nemo.conf
++++ b/meta-nemo/conf/machine/nemo.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "nougat"
+ 
+diff --git a/meta-pike/conf/machine/pike.conf b/meta-pike/conf/machine/pike.conf
+index 7220543..01b1385 100644
+--- a/meta-pike/conf/machine/pike.conf
++++ b/meta-pike/conf/machine/pike.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ GENERATE_SPARSE_IMAGE = "true"
+ 
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "armv7+oreo"
+ PREFERRED_PROVIDER_virtual/kernel = "linux-pike"
+diff --git a/meta-ray/conf/machine/firefish.conf b/meta-ray/conf/machine/firefish.conf
+index 4bd3bb6..ba471c0 100644
+--- a/meta-ray/conf/machine/firefish.conf
++++ b/meta-ray/conf/machine/firefish.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "false"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+oreo"
+diff --git a/meta-ray/conf/machine/ray.conf b/meta-ray/conf/machine/ray.conf
+index 9dd315e..a46e950 100644
+--- a/meta-ray/conf/machine/ray.conf
++++ b/meta-ray/conf/machine/ray.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "false"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+oreo"
+diff --git a/meta-rubyfish/conf/machine/rubyfish.conf b/meta-rubyfish/conf/machine/rubyfish.conf
+index f208be3..09d95d9 100644
+--- a/meta-rubyfish/conf/machine/rubyfish.conf
++++ b/meta-rubyfish/conf/machine/rubyfish.conf
+@@ -11,6 +11,7 @@ MACHINE_DISPLAY_ROUND = "true"
+ 
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+pie64"
+diff --git a/meta-sawfish/conf/machine/sawfish.conf b/meta-sawfish/conf/machine/sawfish.conf
+index acd15b3..8bca0f7 100644
+--- a/meta-sawfish/conf/machine/sawfish.conf
++++ b/meta-sawfish/conf/machine/sawfish.conf
+@@ -10,6 +10,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "false"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "nougat"
+diff --git a/meta-skipjack/conf/machine/skipjack.conf b/meta-skipjack/conf/machine/skipjack.conf
+index af6063e..08753f2 100644
+--- a/meta-skipjack/conf/machine/skipjack.conf
++++ b/meta-skipjack/conf/machine/skipjack.conf
+@@ -8,6 +8,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "armv7+oreo"
+ PREFERRED_PROVIDER_virtual/kernel = "linux-skipjack"
+diff --git a/meta-smelt/conf/machine/smelt.conf b/meta-smelt/conf/machine/smelt.conf
+index 59f0244..bab615e 100644
+--- a/meta-smelt/conf/machine/smelt.conf
++++ b/meta-smelt/conf/machine/smelt.conf
+@@ -12,6 +12,7 @@ MACHINE_DISPLAY_FLAT_TIRE = "30"
+ MACHINE_DISPLAY_BORDER_GESTURE_WIDTH = "0.2"
+ MACHINE_NEEDS_BURN_IN_PROTECTION = "false"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "marshmallow"
+diff --git a/meta-sparrow/conf/machine/sparrow-mainline.conf b/meta-sparrow/conf/machine/sparrow-mainline.conf
+index 1baf393..8cba5a8 100644
+--- a/meta-sparrow/conf/machine/sparrow-mainline.conf
++++ b/meta-sparrow/conf/machine/sparrow-mainline.conf
+@@ -13,6 +13,7 @@ IMAGE_ROOTFS_ALIGNMENT="4"
+ 
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/kernel = "linux-sparrow-mainline"
+ KERNEL_DEVICETREE="qcom-apq8026-asus-sparrow.dtb"
+diff --git a/meta-sparrow/conf/machine/sparrow.conf b/meta-sparrow/conf/machine/sparrow.conf
+index 5d0554c..71bce4b 100644
+--- a/meta-sparrow/conf/machine/sparrow.conf
++++ b/meta-sparrow/conf/machine/sparrow.conf
+@@ -8,6 +8,7 @@ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "lollipop"
+ 
+diff --git a/meta-sprat/conf/machine/sprat.conf b/meta-sprat/conf/machine/sprat.conf
+index c3ceff9..2ec6566 100644
+--- a/meta-sprat/conf/machine/sprat.conf
++++ b/meta-sprat/conf/machine/sprat.conf
+@@ -4,6 +4,7 @@
+ 
+ require conf/machine/include/arm/armv7a/tune-cortexa7.inc
+ DEFAULTTUNE = "armv7vehf-neon"
++MACHINE_HAS_MICROPHONE = "true"
+ require conf/machine/include/hybris-watch.inc
+ 
+ PREFERRED_VERSION_android = "lollipop"
+diff --git a/meta-sturgeon/conf/machine/sturgeon.conf b/meta-sturgeon/conf/machine/sturgeon.conf
+index 6027ff1..0caee98 100644
+--- a/meta-sturgeon/conf/machine/sturgeon.conf
++++ b/meta-sturgeon/conf/machine/sturgeon.conf
+@@ -10,6 +10,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "marshmallow"
+diff --git a/meta-swift/conf/machine/swift.conf b/meta-swift/conf/machine/swift.conf
+index d194acf..b9c175f 100644
+--- a/meta-swift/conf/machine/swift.conf
++++ b/meta-swift/conf/machine/swift.conf
+@@ -9,6 +9,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "marshmallow"
+ 
+diff --git a/meta-tetra/conf/machine/tetra.conf b/meta-tetra/conf/machine/tetra.conf
+index 42dbce3..19a0495 100644
+--- a/meta-tetra/conf/machine/tetra.conf
++++ b/meta-tetra/conf/machine/tetra.conf
+@@ -10,6 +10,7 @@ GENERATE_SPARSE_IMAGE = "true"
+ 
+ MACHINE_NEEDS_BURN_IN_PROTECTION = "false"
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "false"
+ 
+ PREFERRED_VERSION_android = "marshmallow"
+ 
+diff --git a/meta-triggerfish/conf/machine/triggerfish.conf b/meta-triggerfish/conf/machine/triggerfish.conf
+index ab5dc50..cda36b7 100644
+--- a/meta-triggerfish/conf/machine/triggerfish.conf
++++ b/meta-triggerfish/conf/machine/triggerfish.conf
+@@ -10,6 +10,7 @@ require conf/machine/include/hybris-watch.inc
+ MACHINE_DISPLAY_ROUND = "true"
+ MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ PREFERRED_VERSION_android = "armv7+pie64"
+diff --git a/meta-wren/conf/machine/wren.conf b/meta-wren/conf/machine/wren.conf
+index 3995db5..3c1784e 100644
+--- a/meta-wren/conf/machine/wren.conf
++++ b/meta-wren/conf/machine/wren.conf
+@@ -7,6 +7,7 @@ DEFAULTTUNE = "armv7vehf-neon"
+ require conf/machine/include/hybris-watch.inc
+ 
+ MACHINE_HAS_WLAN = "true"
++MACHINE_HAS_MICROPHONE = "true"
+ 
+ PREFERRED_VERSION_android = "marshmallow"
+ 

@@ -1,0 +1,13 @@
+diff --git a/recipes-asteroid/asteroid-machine-config/asteroid-machine-config_1.0.bb b/recipes-asteroid/asteroid-machine-config/asteroid-machine-config_1.0.bb
+index 792e15e..40ea4d1 100644
+--- a/recipes-asteroid/asteroid-machine-config/asteroid-machine-config_1.0.bb
++++ b/recipes-asteroid/asteroid-machine-config/asteroid-machine-config_1.0.bb
+@@ -8,7 +8,7 @@ def display_variables(d):
+     return ["MACHINE_DISPLAY_FLAT_TIRE", "MACHINE_DISPLAY_BORDER_GESTURE_WIDTH", "MACHINE_DISPLAY_ROUND", "MACHINE_NEEDS_BURN_IN_PROTECTION"]
+ 
+ def capability_variables(d):
+-    return ["MACHINE_HAS_WLAN", "MACHINE_HAS_SPEAKER"]
++    return ["MACHINE_HAS_WLAN", "MACHINE_HAS_SPEAKER", "MACHINE_HAS_MICROPHONE"]
+ 
+ def identity_variables(d):
+     return ["MACHINE"]
