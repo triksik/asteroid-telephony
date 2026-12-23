@@ -110,10 +110,11 @@ diff --git a/meta-mooneye/conf/machine/mooneye.conf b/meta-mooneye/conf/machine/
 index fb81666..c185fb3 100644
 --- a/meta-mooneye/conf/machine/mooneye.conf
 +++ b/meta-mooneye/conf/machine/mooneye.conf
-@@ -10,6 +10,7 @@ GENERATE_SPARSE_IMAGE = "true"
+@@ -10,7 +10,8 @@ GENERATE_SPARSE_IMAGE = "true"
  
  MACHINE_DISPLAY_ROUND = "true"
  MACHINE_HAS_WLAN = "true"
+ MACHINE_HAS_SPEAKER = "true"
 +MACHINE_HAS_MICROPHONE = "true"
  
  PREFERRED_VERSION_android = "oreo"
