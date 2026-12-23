@@ -1,14 +1,10 @@
 name: Build telephony test image (rubyfish)
 
-# Local draft prepared 2026-12-19; NOT published. Manual dispatch only:
-# no push trigger, so it can never compete with other heavy CI by
-# accident. Concurrency group queues runs instead of cancelling.
-# Build base is AsteroidOS master (wrynose), because the telephony
-# patches are based on meta-asteroid/meta-smartwatch master; they do
-# NOT apply to the 2.0/walnascar release branches (verified locally).
-# Runner lessons from Cosmic Surf: reclaim disk, cache ONLY sstate,
-# kill BitBake daemons before cache save, 3x105min chunks with a
-# checkpoint between, no ptest, no SPDX, no mirror tarballs.
+# Manual dispatch only, so it never competes with other heavy CI by
+# accident. The patches are against AsteroidOS master; they don't
+# apply to the 2.0 branches. The build runs in three chunks with an
+# sstate checkpoint between them, so an incomplete run can just be
+# run again to resume.
 
 on:
   workflow_dispatch:
@@ -42,7 +38,7 @@ jobs:
             xz-utils debianutils iputils-ping python3-git \
             python3-jinja2 libegl1 libsdl1.2-dev pylint xterm \
             python3-subunit mesa-common-dev zstd liblz4-tool file \
-            locales libacl1 e2fsprogs
+            locales libacl1 e2fsprogs python3-websockets
           sudo locale-gen en_US.UTF-8
 
       - name: Clone AsteroidOS build system (master) and prepare rubyfish
@@ -191,7 +187,7 @@ jobs:
             exit 1
           fi
 
-      - name: Verify telephony landed in the image (proof, not just green)
+      - name: Verify telephony landed in the image
         run: |
           bash scripts/verify-rootfs.sh \
             asteroid-build/build/tmp/deploy/images/rubyfish
