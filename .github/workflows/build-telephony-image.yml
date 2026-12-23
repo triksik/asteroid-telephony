@@ -51,10 +51,28 @@ jobs:
           # workaround (prepare-build then skips re-cloning it).
           mkdir -p src
           git clone -b master https://github.com/AsteroidOS/meta-smartwatch.git src/meta-smartwatch
+          # Upstream master pins meta-smartphone to a commit SHA, but
+          # prepare-build.sh clones layers with `git clone -b <ref>`,
+          # which rejects a SHA ("Remote branch ... not found"), so
+          # meta-android never lands and BitBake stops at parse time.
+          # Pre-clone it at the pinned commit; prepare-build then
+          # skips re-cloning it. Keep the SHA in sync with upstream
+          # prepare-build.sh.
+          git init -q src/meta-smartphone
+          git -C src/meta-smartphone remote add origin \
+            https://github.com/shr-distribution/meta-smartphone
+          git -C src/meta-smartphone fetch -q --depth 1 origin \
+            7c1b0b1ebc73f3205098f1d004fe12303698e3fb
+          git -C src/meta-smartphone checkout -q FETCH_HEAD
           # prepare-build.sh clones all layers (wrynose/master) and
           # writes build/conf/{local,bblayers}.conf; it must be sourced.
           bash -c 'source ./prepare-build.sh rubyfish'
           ls src/
+          # prepare-build.sh does not fail when a layer clone fails,
+          # so check the layers BitBake needs actually landed.
+          test -d src/meta-smartphone/meta-android
+          test -d src/meta-asteroid
+          test -d src/meta-smartwatch
 
       - name: Apply telephony patches (fail loudly)
         run: |
