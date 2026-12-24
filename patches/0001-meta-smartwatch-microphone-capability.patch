@@ -11,17 +11,17 @@ index bd42a78..e7fafa6 100644
  
  PREFERRED_VERSION_android = "lollipop"
 diff --git a/meta-aurora/conf/machine/aurora.conf b/meta-aurora/conf/machine/aurora.conf
-index 87bb51e..bf703d7 100644
+index 2875a0e..6e7530d 100644
 --- a/meta-aurora/conf/machine/aurora.conf
 +++ b/meta-aurora/conf/machine/aurora.conf
-@@ -19,6 +19,7 @@ IMAGE_INSTALL:remove = "android-init android-system firmwared"
+@@ -6,6 +6,7 @@ require conf/machine/include/sw5100.inc
  
  MACHINE_HAS_WLAN = "true"
  MACHINE_HAS_SPEAKER = "true"
 +MACHINE_HAS_MICROPHONE = "true"
  MACHINE_DISPLAY_ROUND = "true"
  
- PREFERRED_PROVIDER_virtual/android-system-image = "android"
+ # Aurora's kernel is aarch64; userspace is armv7.
 diff --git a/meta-bass/conf/machine/bass.conf b/meta-bass/conf/machine/bass.conf
 index 9a836b5..c8c28fb 100644
 --- a/meta-bass/conf/machine/bass.conf
