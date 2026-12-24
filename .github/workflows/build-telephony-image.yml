@@ -90,6 +90,16 @@ jobs:
           git -C asteroid-build/src/meta-asteroid apply \
             "$GITHUB_WORKSPACE/patches/0001-telephony-packaging.patch"
           echo "All three patches applied."
+          # invent.kde.org rejects the runner's git clone of
+          # extra-cmake-modules (exit 128 within ~2s, run #5 chunks
+          # 2 and 3), and it is the only invent.kde.org fetch in
+          # meta-asteroid. Point that one recipe at KDE's official
+          # GitHub mirror; SRCREV is unchanged.
+          sed -i 's|git://invent.kde.org/frameworks/extra-cmake-modules.git|git://github.com/KDE/extra-cmake-modules.git|' \
+            asteroid-build/src/meta-asteroid/recipes-devtools/cmake/extra-cmake-modules_git.bb
+          grep -q 'git://github.com/KDE/extra-cmake-modules.git' \
+            asteroid-build/src/meta-asteroid/recipes-devtools/cmake/extra-cmake-modules_git.bb
+          echo "extra-cmake-modules fetch pointed at KDE GitHub mirror."
 
       - name: Restore sstate cache
         uses: actions/cache/restore@v4
