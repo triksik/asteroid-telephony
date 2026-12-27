@@ -1,0 +1,36 @@
+diff --git a/classes/asteroid-image.bbclass b/classes/asteroid-image.bbclass
+index b2eb73c..1a80aff 100644
+--- a/classes/asteroid-image.bbclass
++++ b/classes/asteroid-image.bbclass
+@@ -12,6 +12,7 @@ IMAGE_INSTALL += " \
+ kernel-modules base-files base-passwd systemd busybox iproute2 connman pam-plugin-loginuid bluez5 polkit polkit-group-rule-datetime sudo \
+ pulseaudio-server openssh-sshd openssh-sftp-server openssh-scp dsme mce ngfd nfcd timed sensorfw resize-rootfs mapplauncherd-booster-asteroid usb-moded \
+ ${@oe.utils.conditional('MACHINE_HAS_WLAN', 'true', 'iproute2 wpa-supplicant connman-client', '', d)} \
++${@'ofono' if d.getVar('MACHINE_HAS_SPEAKER') == 'true' and d.getVar('MACHINE_HAS_MICROPHONE') == 'true' else ''} \
+ qt5compat-qmlplugins supported-languages ttf-asteroid-fonts asteroid-sounds asteroid-launcher asteroid-calculator asteroid-calendar asteroid-stopwatch asteroid-settings asteroid-timer asteroid-alarmclock asteroid-weather asteroid-music asteroid-btsyncd asteroid-flashlight asteroid-diamonds"
+ 
+ IMAGE_OVERHEAD_FACTOR = "1.0"
+diff --git a/recipes-connectivity/bluez5/bluez5/main.conf b/recipes-connectivity/bluez5/bluez5/main.conf
+index 06954e9..626a469 100644
+--- a/recipes-connectivity/bluez5/bluez5/main.conf
++++ b/recipes-connectivity/bluez5/bluez5/main.conf
+@@ -1,2 +1,5 @@
+ [General]
+-ControllerMode = le
++# Dual mode: BLE for AsteroidOS sync, BR/EDR for HFP telephony.
++ControllerMode = dual
++# Hands-free / wearable device class so phones offer call audio.
++Class = 0x200408
+diff --git a/recipes-multimedia/pulseaudio/pulseaudio/default.pa b/recipes-multimedia/pulseaudio/pulseaudio/default.pa
+index d623ca0..f1c0b24 100755
+--- a/recipes-multimedia/pulseaudio/pulseaudio/default.pa
++++ b/recipes-multimedia/pulseaudio/pulseaudio/default.pa
+@@ -39,7 +39,7 @@ load-module module-bluetooth-policy
+ .endif
+ 
+ .ifexists module-bluetooth-discover.so
+-load-module module-bluetooth-discover
++load-module module-bluetooth-discover headset=ofono
+ .endif
+ 
+ #.ifexists module-bluez5-device.so
